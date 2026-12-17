@@ -1,8 +1,10 @@
 """
-AI suggestion step. Two modes, chosen by AI_MODE in .env:
+AI suggestion step. Three modes, chosen by AI_MODE in .env:
 
   mock   (default) an offline stand-in: simple, predictable rules that imitate an
          AI answer. Free, needs no key, and lets tests inject BAD AI output on purpose.
+  ollama a free open-source model running on your own computer through Ollama
+         (https://ollama.com). No key, no cost, nothing leaves the laptop.
   claude calls the Claude API (needs ANTHROPIC_API_KEY).
 
 Either way the AI only SUGGESTS. Its answer must be valid JSON in an exact shape,
@@ -26,8 +28,11 @@ class AIClient:
         self.note_version = note_version            # 1 = original keyword matcher, 2 = with negation fix
         self.bad_output_rate = bad_output_rate      # tests only: share of answers deliberately corrupted
         self.rng = random.Random(seed)
-        self.model = os.environ.get("AI_MODEL", "claude-haiku-5-5")
+        default_model = {"ollama": "llama3.2:3b", "claude": "claude-haiku-5-5"}.get(self.mode, "")
+        self.model = os.environ.get("AI_MODEL") or default_model
+        self.ollama_url = os.environ.get("OLLAMA_URL", "http://localhost:11434")
         self.calls = 0
+        self._note_cache = {}   # the same note text is only sent to the model once
 
     @property
     def actor(self):
@@ -36,8 +41,8 @@ class AIClient:
     # ------------------------------------------------------------------ public tasks
     def suggest_product_fix(self, product, issue, config):
         """issue is 'title_too_long' or 'invalid_category'. Returns raw text (should be JSON)."""
-        if self.mode == "claude":
-            return self._claude(
+        if self.mode in ("claude", "ollama"):
+            return self._llm(
                 "You fix ecommerce product listings. Reply with JSON only, no other text.",
                 f"Store categories: {config['categories']}. Max title length: {config['max_title_len']} characters.\n"
                 f"Product title: {product['title']}\nCurrent category: {product['category']}\nProblem: {issue}\n"
@@ -47,12 +52,19 @@ class AIClient:
 
     def classify_note(self, note):
         """Classify a customer's free-text order note. Returns raw text (should be JSON)."""
-        if self.mode == "claude":
-            return self._claude(
-                "You triage ecommerce order notes for an operations team. Reply with JSON only.",
-                f"Customer note: {note!r}\nChoose exactly one label from {NOTE_LABELS}.\n"
-                'Reply {"label": "<label>"}. Use delivery_instruction for harmless delivery tips '
-                "(e.g. leave at the door), other if nothing applies.")
+        if self.mode in ("claude", "ollama"):
+            if note not in self._note_cache:
+                self._note_cache[note] = self._llm(
+                    "You triage ecommerce order notes for an operations team. Reply with JSON only.",
+                    f"Customer note: {note!r}\n"
+                    "Labels:\n"
+                    "- address_change: the customer wants the parcel sent to a different or corrected address\n"
+                    "- cancellation_request: the customer wants to cancel this order\n"
+                    "- complaint: the customer is unhappy about a product, delivery or charge\n"
+                    "- delivery_instruction: a harmless tip for the courier or packing (leave at door, gift wrap)\n"
+                    "- other: anything else, including notes that say NOT to cancel\n"
+                    'Reply exactly {"label": "<one label>"}.')
+            return self._note_cache[note]
         return self._corrupt_maybe(self._mock_note(note), "note", None)
 
     # ------------------------------------------------------------------ validation (fixed rules)
@@ -136,9 +148,22 @@ class AIClient:
             return json.dumps({"label": "urgent_vip"})                  # label not in the list
         return json.dumps({"title": ""})
 
-    # ------------------------------------------------------------------ real Claude call
-    def _claude(self, system, prompt):
+    # ------------------------------------------------------------------ real model calls
+    def _llm(self, system, prompt):
         self.calls += 1
+        return self._ollama(system, prompt) if self.mode == "ollama" else self._claude(system, prompt)
+
+    def _ollama(self, system, prompt):
+        body = json.dumps({"model": self.model, "stream": False, "format": "json",
+                           "options": {"temperature": 0},
+                           "messages": [{"role": "system", "content": system},
+                                        {"role": "user", "content": prompt}]}).encode()
+        req = urllib.request.Request(f"{self.ollama_url}/api/chat", data=body,
+                                     headers={"content-type": "application/json"})
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            return json.loads(resp.read())["message"]["content"]
+
+    def _claude(self, system, prompt):
         key = os.environ.get("ANTHROPIC_API_KEY")
         if not key:
             raise RuntimeError("AI_MODE=claude but ANTHROPIC_API_KEY is not set")

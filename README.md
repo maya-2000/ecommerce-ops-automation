@@ -133,8 +133,21 @@ python tests/run_scenarios.py            # every test scenario -> results/result
 python tests/check_results.py            # confirm the 10 reliability guarantees hold
 ```
 
-To use real Claude for the AI step, copy `.env.example` to `.env`, set `AI_MODE=claude` and add
-your `ANTHROPIC_API_KEY`. Keys stay in `.env`, which is never committed.
+### Measure a real AI model
+
+The tests above use an offline stand-in for the AI step. To measure a real model side by side:
+
+```bash
+# Free, on your own computer: install Ollama from https://ollama.com, then
+ollama pull llama3.2:3b
+python tests/run_real_ai.py --mode ollama      # -> results/real_ai_results.md
+
+# Or with Claude: put ANTHROPIC_API_KEY in .env (copy .env.example), then
+python tests/run_real_ai.py --mode claude
+```
+
+Repeated notes are sent to the model only once, so a full run is about 100 model calls.
+Keys stay in `.env`, which is never committed.
 
 ## Project layout
 

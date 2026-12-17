@@ -1,6 +1,6 @@
 # Test results
 
-Generated 2026-12-17 13:17 by `python tests/run_scenarios.py` on simulated data (3 test stores, 1200 products, 357 planned promos, 1200 stock lines, 5100 orders). AI mode: offline stand-in (mock).
+Generated 2026-12-17 20:49 by `python tests/run_scenarios.py` on simulated data (3 test stores, 1200 products, 357 planned promos, 1200 stock lines, 5100 orders). AI mode: offline stand-in (mock).
 
 ## Detection of planted errors
 
@@ -14,7 +14,7 @@ Generated 2026-12-17 13:17 by `python tests/run_scenarios.py` on simulated data 
 
 - Stock mismatches explained with the correct cause: 72/72
 - AI category suggestions matching the true category: 24/24 (offline stand-in, not real AI)
-- Average seconds per run (one store, laptop): {'products': 0.26, 'promos': 0.09, 'stock': 0.26, 'orders': 1.21}
+- Average seconds per run (one store, laptop): {'products': 0.5, 'promos': 0.15, 'stock': 0.53, 'orders': 1.9}
 
 ## Reliability scenarios
 
