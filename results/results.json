@@ -1,0 +1,155 @@
+{
+ "baseline": {
+  "volume": {
+   "stores": 3,
+   "products": 1200,
+   "promos": 357,
+   "stock_lines": 1200,
+   "orders": 5100
+  },
+  "detection": [
+   {
+    "workflow": "products",
+    "seeded": 120,
+    "caught": 120,
+    "missed": [],
+    "false_alarms": 0,
+    "false_alarm_examples": [],
+    "decoys": 45,
+    "decoys_flagged": 0
+   },
+   {
+    "workflow": "promos",
+    "seeded": 72,
+    "caught": 72,
+    "missed": [],
+    "false_alarms": 0,
+    "false_alarm_examples": [],
+    "decoys": 15,
+    "decoys_flagged": 0
+   },
+   {
+    "workflow": "stock",
+    "seeded": 81,
+    "caught": 81,
+    "missed": [],
+    "false_alarms": 0,
+    "false_alarm_examples": [],
+    "decoys": 45,
+    "decoys_flagged": 0
+   },
+   {
+    "workflow": "orders",
+    "seeded": 647,
+    "caught": 647,
+    "missed": [],
+    "false_alarms": 20,
+    "false_alarm_examples": [
+     [
+      "glowlab",
+      "orders",
+      "GL-O00183",
+      "cancellation_request"
+     ],
+     [
+      "glowlab",
+      "orders",
+      "GL-O00208",
+      "cancellation_request"
+     ],
+     [
+      "glowlab",
+      "orders",
+      "GL-O00874",
+      "cancellation_request"
+     ],
+     [
+      "glowlab",
+      "orders",
+      "GL-O00935",
+      "cancellation_request"
+     ],
+     [
+      "glowlab",
+      "orders",
+      "GL-O01361",
+      "cancellation_request"
+     ]
+    ],
+    "decoys": 200,
+    "decoys_flagged": 20
+   }
+  ],
+  "stock_explained_correctly": "72/72",
+  "ai_category_suggestions_correct": "24/24",
+  "seconds_per_run": {
+   "products": 0.24,
+   "promos": 0.07,
+   "stock": 0.22,
+   "orders": 0.94
+  },
+  "counts": {
+   "findings": 273,
+   "approvals": 120,
+   "exceptions": 667,
+   "dead_letters": 0
+  }
+ },
+ "duplicates": {
+  "events_replayed": 7857,
+  "new_records_created": {
+   "findings": 0,
+   "approvals": 0,
+   "exceptions": 0,
+   "dead_letters": 0
+  }
+ },
+ "stale": {
+  "items_skipped_as_stale": 400,
+  "proposals_created": 0
+ },
+ "rate_limit": {
+  "store_calls": 11098,
+  "retries": 3230,
+  "dead_lettered": 59,
+  "open_dead_letters_after_replay": 0,
+  "final_results_match_clean_run": true
+ },
+ "outage": {
+  "items_unreachable": 25,
+  "dead_lettered": 25,
+  "processed_during_outage": 375,
+  "recovered_on_replay": 25,
+  "lost": 0,
+  "final_results_match_clean_run": true
+ },
+ "crash": {
+  "crash": "simulated crash after 800 items",
+  "status_left_behind": "running",
+  "checkpoint_at": 800,
+  "skipped_on_resume_as_already_done": 800,
+  "orders_processed_total": 1700,
+  "orders_processed_twice": 0,
+  "final_results_match_clean_run": true
+ },
+ "bad_ai": {
+  "ai_calls": 559,
+  "bad_answers_injected_approx": "30%",
+  "rejected_by_validation": 168,
+  "invalid_suggestions_reaching_approval_queue": 0,
+  "orders_sent_to_manual_review_instead": 156
+ },
+ "isolation": {
+  "foreign_items_injected": 5,
+  "blocked": 5,
+  "cross_client_rows_in_database": 0
+ },
+ "approvals": {
+  "ai_can_approve": false,
+  "approved_by_person": 10,
+  "applied": 9,
+  "blocked_because_item_changed": 1,
+  "applied_again_on_second_run": 0,
+  "audit_log_rows": 2541
+ }
+}

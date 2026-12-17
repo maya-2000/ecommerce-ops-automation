@@ -1,0 +1,12 @@
+# secrets
+.env
+
+# generated test data (recreate with: python scripts/generate_data.py)
+data/*.db
+data/warehouse/
+data/promos/
+data/answer_key.json
+
+__pycache__/
+*.pyc
+.DS_Store

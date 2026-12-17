@@ -1,0 +1,56 @@
+{
+  "_comment": "One entry per client store. The same workflows serve every client; only these settings change. Business thresholds live here, not in code, so an ops lead can change them without touching the workflows.",
+  "clients": {
+    "urban_threads": {
+      "display_name": "Urban Threads (fashion)",
+      "categories": ["Dresses", "Tops", "Pants", "Outerwear", "Shoes", "Accessories"],
+      "max_title_len": 80,
+      "max_discount_pct": 50,
+      "min_margin_pct": 10,
+      "stock_snapshot_max_age_hours": 6,
+      "routing": {
+        "incomplete_address": "logistics",
+        "payment_flagged": "payments",
+        "out_of_stock_after_purchase": "inventory",
+        "address_change": "logistics",
+        "cancellation_request": "customer_service",
+        "complaint": "customer_service",
+        "manual_review": "ops_lead"
+      }
+    },
+    "homenest": {
+      "display_name": "HomeNest (home and living)",
+      "categories": ["Bedding", "Kitchen", "Decor", "Lighting", "Storage", "Bath"],
+      "max_title_len": 100,
+      "max_discount_pct": 40,
+      "min_margin_pct": 15,
+      "stock_snapshot_max_age_hours": 6,
+      "routing": {
+        "incomplete_address": "logistics",
+        "payment_flagged": "payments",
+        "out_of_stock_after_purchase": "inventory",
+        "address_change": "logistics",
+        "cancellation_request": "customer_service",
+        "complaint": "customer_service",
+        "manual_review": "ops_lead"
+      }
+    },
+    "glowlab": {
+      "display_name": "GlowLab (beauty)",
+      "categories": ["Skincare", "Makeup", "Haircare", "Fragrance", "Bodycare", "Tools"],
+      "max_title_len": 60,
+      "max_discount_pct": 35,
+      "min_margin_pct": 20,
+      "stock_snapshot_max_age_hours": 4,
+      "routing": {
+        "incomplete_address": "logistics",
+        "payment_flagged": "payments",
+        "out_of_stock_after_purchase": "inventory",
+        "address_change": "logistics",
+        "cancellation_request": "customer_service",
+        "complaint": "customer_service",
+        "manual_review": "ops_lead"
+      }
+    }
+  }
+}
