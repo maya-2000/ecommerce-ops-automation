@@ -21,8 +21,9 @@ NOTE_LABELS = ["address_change", "cancellation_request", "complaint", "delivery_
 
 
 class AIClient:
-    def __init__(self, mode=None, bad_output_rate=0.0, seed=11):
+    def __init__(self, mode=None, bad_output_rate=0.0, seed=11, note_version=2):
         self.mode = mode or os.environ.get("AI_MODE", "mock")
+        self.note_version = note_version            # 1 = original keyword matcher, 2 = with negation fix
         self.bad_output_rate = bad_output_rate      # tests only: share of answers deliberately corrupted
         self.rng = random.Random(seed)
         self.model = os.environ.get("AI_MODEL", "claude-haiku-5-5")
@@ -105,7 +106,10 @@ class AIClient:
         """Keyword matcher. Deliberately simple: its accuracy is measured, not assumed."""
         self.calls += 1
         n = note.lower()
-        if re.search(r"\bcancel|don.?t want|no longer need|refund before", n):
+        # v2 fix: "don't cancel" / "no need to cancel" / "not cancelling" are NOT cancellation requests.
+        # (v1 flagged "Don't cancel please, I paid by PayNow" as a cancellation: 20 false alarms.)
+        negated = self.note_version >= 2 and re.search(r"\b(don.?t|do not|no need to|not)\s+cancel", n)
+        if not negated and re.search(r"\bcancel|don.?t want|no longer need|refund before", n):
             label = "cancellation_request"
         elif re.search(r"(new|different|wrong|change|update).{0,20}address|deliver to my (office|work)|moved", n):
             label = "address_change"

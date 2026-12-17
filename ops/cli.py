@@ -96,7 +96,7 @@ def main():
             print(f"#{row['id']:<5} {row['workflow']:8} {row['entity_id']:10} {row['field']}: "
                   f"{row['current_value']!r} -> {row['proposed_value']!r}  ({row['source']})")
     elif a.cmd in ("approve", "reject"):
-        ok = approvals.decide(conn, a.client, a.approval_id, a.cmd + "d", f"human:{a.by}")
+        ok = approvals.decide(conn, a.client, a.approval_id, {"approve": "approved", "reject": "rejected"}[a.cmd], f"human:{a.by}")
         print("done" if ok else "not found or already decided")
     elif a.cmd == "apply":
         print(approvals.apply_approved(make_ctx(a.client, conn)))

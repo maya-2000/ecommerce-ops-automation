@@ -43,55 +43,24 @@
     "seeded": 647,
     "caught": 647,
     "missed": [],
-    "false_alarms": 20,
-    "false_alarm_examples": [
-     [
-      "glowlab",
-      "orders",
-      "GL-O00183",
-      "cancellation_request"
-     ],
-     [
-      "glowlab",
-      "orders",
-      "GL-O00208",
-      "cancellation_request"
-     ],
-     [
-      "glowlab",
-      "orders",
-      "GL-O00874",
-      "cancellation_request"
-     ],
-     [
-      "glowlab",
-      "orders",
-      "GL-O00935",
-      "cancellation_request"
-     ],
-     [
-      "glowlab",
-      "orders",
-      "GL-O01361",
-      "cancellation_request"
-     ]
-    ],
+    "false_alarms": 0,
+    "false_alarm_examples": [],
     "decoys": 200,
-    "decoys_flagged": 20
+    "decoys_flagged": 0
    }
   ],
   "stock_explained_correctly": "72/72",
   "ai_category_suggestions_correct": "24/24",
   "seconds_per_run": {
-   "products": 0.24,
-   "promos": 0.07,
-   "stock": 0.22,
-   "orders": 0.94
+   "products": 0.26,
+   "promos": 0.09,
+   "stock": 0.26,
+   "orders": 1.21
   },
   "counts": {
    "findings": 273,
    "approvals": 120,
-   "exceptions": 667,
+   "exceptions": 647,
    "dead_letters": 0
   }
  },
@@ -150,6 +119,20 @@
   "applied": 9,
   "blocked_because_item_changed": 1,
   "applied_again_on_second_run": 0,
-  "audit_log_rows": 2541
+  "audit_log_rows": 2521
+ },
+ "note_versions": {
+  "v1": {
+   "orders_caught": 647,
+   "orders_seeded": 647,
+   "false_alarms": 20,
+   "unseen_notes_correct": "11/24"
+  },
+  "v2": {
+   "orders_caught": 647,
+   "orders_seeded": 647,
+   "false_alarms": 0,
+   "unseen_notes_correct": "14/24"
+  }
  }
 }

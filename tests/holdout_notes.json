@@ -1,0 +1,29 @@
+{
+  "_comment": "Held-out customer notes. Written by hand BEFORE the negation fix and never used to tune the classifier. None of these appear in the generated data. Labels are what a careful ops person would choose.",
+  "notes": [
+    {"note": "Please do not cancel, payment went through on my side", "label": "other"},
+    {"note": "No need to cancel, I'll wait for restock", "label": "other"},
+    {"note": "I want to cancel my order, found it cheaper elsewhere", "label": "cancellation_request"},
+    {"note": "Can I still cancel? Ordered the wrong size", "label": "cancellation_request"},
+    {"note": "Kindly cancel and refund to my card", "label": "cancellation_request"},
+    {"note": "Not cancelling, just checking when it ships", "label": "other"},
+    {"note": "I have shifted house, new address is 12 Tampines Ave 5 #03-44", "label": "address_change"},
+    {"note": "please change the delivery address to 8 Marina View", "label": "address_change"},
+    {"note": "Send it to my workplace instead: 50 Collyer Quay", "label": "address_change"},
+    {"note": "Address is correct, just add unit number 07-12 please", "label": "address_change"},
+    {"note": "The box was crushed when it arrived last time", "label": "complaint"},
+    {"note": "Item I received last week was faulty, not happy at all", "label": "complaint"},
+    {"note": "Third time my parcel is delayed, this is frustrating", "label": "complaint"},
+    {"note": "I was charged twice for my previous order", "label": "complaint"},
+    {"note": "Please leave it with my neighbour at #05-11", "label": "delivery_instruction"},
+    {"note": "Ring the bell twice, the first one is broken", "label": "delivery_instruction"},
+    {"note": "Deliver only on weekends please", "label": "delivery_instruction"},
+    {"note": "Put it in the parcel locker downstairs", "label": "delivery_instruction"},
+    {"note": "Please wrap it nicely, it is a birthday present", "label": "delivery_instruction"},
+    {"note": "Thank you so much, big fan of the brand!", "label": "other"},
+    {"note": "Does this come with a warranty?", "label": "other"},
+    {"note": "Can I get the invoice emailed to me?", "label": "other"},
+    {"note": "first order, excited!!", "label": "other"},
+    {"note": "Is the colour the same as in the photo?", "label": "other"}
+  ]
+}

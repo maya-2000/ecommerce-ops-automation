@@ -228,6 +228,23 @@ def scenario_approvals():
                       "audit_log_rows": conn.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0]}
 
 
+# ------------------------------------------------------------------ 10. note classifier v1 vs v2
+def scenario_note_versions():
+    """Same data, two versions of the note classifier. Plus unseen notes written before the fix."""
+    holdout = json.load(open(os.path.join(ROOT, "tests", "holdout_notes.json")))["notes"]
+    out = {}
+    for v in (1, 2):
+        key, conn = fresh_data()
+        run_all(conn, ai=AIClient(mode="mock", note_version=v))
+        seeded = {(e["client_id"], e["workflow"], e["entity_id"], e["error_type"]) for e in key["errors"]}
+        f = {x for x in detected(conn) if x[1] == "orders"}
+        ai = AIClient(mode="mock", note_version=v)
+        correct = sum(json.loads(ai.classify_note(n["note"]))["label"] == n["label"] for n in holdout)
+        out[f"v{v}"] = {"orders_caught": len(seeded & f), "orders_seeded": sum(1 for s in seeded if s[1] == "orders"),
+                        "false_alarms": len(f - seeded), "unseen_notes_correct": f"{correct}/{len(holdout)}"}
+    R["note_versions"] = out
+
+
 def write_markdown():
     b = R["baseline"]
     L = ["# Test results", "",
@@ -254,6 +271,15 @@ def write_markdown():
           f"| Bad AI output | ~30% of AI answers corrupted (not JSON, made-up values) | {ai['rejected_by_validation']} rejected, {ai['invalid_suggestions_reaching_approval_queue']} invalid suggestions reached the queue, {ai['orders_sent_to_manual_review_instead']} order notes sent to a person instead |",
           f"| Client separation | Injected {i['foreign_items_injected']} items from another store into a run | {i['blocked']} blocked; cross-client rows in database: {i['cross_client_rows_in_database']} |",
           f"| Approval controls | AI tried to approve; 10 approved by a person, 1 item edited before apply | AI could approve: {ap['ai_can_approve']}; applied {ap['applied']}, blocked {ap['blocked_because_item_changed']} (item changed); double-applied: {ap['applied_again_on_second_run']} |",
+          "", "## Order-note classifier: before and after the fix", "",
+          "v1 read \"Don't cancel please, I paid by PayNow\" as a cancellation request. v2 adds negation handling. "
+          "The unseen notes (`tests/holdout_notes.json`) were written before the fix and were not used to tune it.", "",
+          "| Version | Order errors caught | False alarms | Unseen notes classified correctly |", "|---|---|---|---|"]
+    for v, n in R["note_versions"].items():
+        L.append(f"| {v} | {n['orders_caught']} of {n['orders_seeded']} | {n['false_alarms']} | {n['unseen_notes_correct']} |")
+    L += ["", "The keyword stand-in fixes the known failure but still does poorly on unseen wording. "
+          "That is the case for using a real language model here, measured on real anonymised notes, "
+          "with low-confidence or invalid answers sent to a person.",
           "", "## Missed errors and false alarms (for review)", ""]
     for r in b["detection"]:
         if r["missed"] or r["false_alarm_examples"]:
@@ -274,6 +300,7 @@ if __name__ == "__main__":
     scenario_bad_ai(); print("bad AI done")
     scenario_isolation(); print("isolation done")
     scenario_approvals(); print("approvals done")
+    scenario_note_versions(); print("note classifier versions done")
     json.dump(R, open(os.path.join(ROOT, "results", "results.json"), "w"), indent=1, default=str)
     write_markdown()
     print(f"All scenarios finished in {time.time() - t0:.0f}s -> results/results.md")

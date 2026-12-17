@@ -1,6 +1,6 @@
 # Test results
 
-Generated 2026-12-17 13:08 by `python tests/run_scenarios.py` on simulated data (3 test stores, 1200 products, 357 planned promos, 1200 stock lines, 5100 orders). AI mode: offline stand-in (mock).
+Generated 2026-12-17 13:17 by `python tests/run_scenarios.py` on simulated data (3 test stores, 1200 products, 357 planned promos, 1200 stock lines, 5100 orders). AI mode: offline stand-in (mock).
 
 ## Detection of planted errors
 
@@ -9,12 +9,12 @@ Generated 2026-12-17 13:08 by `python tests/run_scenarios.py` on simulated data 
 | products | 120 | 120 | 0 | 45 | 0 |
 | promos | 72 | 72 | 0 | 15 | 0 |
 | stock | 81 | 81 | 0 | 45 | 0 |
-| orders | 647 | 647 | 20 | 200 | 20 |
-| **Total** | **920** | **920** | **20** | **305** | **20** |
+| orders | 647 | 647 | 0 | 200 | 0 |
+| **Total** | **920** | **920** | **0** | **305** | **0** |
 
 - Stock mismatches explained with the correct cause: 72/72
 - AI category suggestions matching the true category: 24/24 (offline stand-in, not real AI)
-- Average seconds per run (one store, laptop): {'products': 0.24, 'promos': 0.07, 'stock': 0.22, 'orders': 0.94}
+- Average seconds per run (one store, laptop): {'products': 0.26, 'promos': 0.09, 'stock': 0.26, 'orders': 1.21}
 
 ## Reliability scenarios
 
@@ -29,6 +29,16 @@ Generated 2026-12-17 13:08 by `python tests/run_scenarios.py` on simulated data 
 | Client separation | Injected 5 items from another store into a run | 5 blocked; cross-client rows in database: 0 |
 | Approval controls | AI tried to approve; 10 approved by a person, 1 item edited before apply | AI could approve: False; applied 9, blocked 1 (item changed); double-applied: 0 |
 
+## Order-note classifier: before and after the fix
+
+v1 read "Don't cancel please, I paid by PayNow" as a cancellation request. v2 adds negation handling. The unseen notes (`tests/holdout_notes.json`) were written before the fix and were not used to tune it.
+
+| Version | Order errors caught | False alarms | Unseen notes classified correctly |
+|---|---|---|---|
+| v1 | 647 of 647 | 20 | 11/24 |
+| v2 | 647 of 647 | 0 | 14/24 |
+
+The keyword stand-in fixes the known failure but still does poorly on unseen wording. That is the case for using a real language model here, measured on real anonymised notes, with low-confidence or invalid answers sent to a person.
+
 ## Missed errors and false alarms (for review)
 
-- orders: missed []; false alarm examples [('glowlab', 'orders', 'GL-O00183', 'cancellation_request'), ('glowlab', 'orders', 'GL-O00208', 'cancellation_request'), ('glowlab', 'orders', 'GL-O00874', 'cancellation_request'), ('glowlab', 'orders', 'GL-O00935', 'cancellation_request'), ('glowlab', 'orders', 'GL-O01361', 'cancellation_request')]
